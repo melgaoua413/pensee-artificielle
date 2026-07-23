@@ -1,0 +1,197 @@
+---
+export interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = "Pensée Artificielle — IA, philosophie, société et politique." } = Astro.props;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} · Pensée Artificielle</title>
+  </head>
+  <body>
+    <div class="page">
+      <div class="frame">
+        <div class="nav">
+          <a class="brand" href="/"><span class="brand-dot">PA</span>Pensée Artificielle</a>
+          <span class="nav-links">
+            <a href="/">Articles</a>
+            <a href="/#a-propos">À propos</a>
+            <a href="/#contact">Contact</a>
+          </span>
+          <button class="nav-cta">S'abonner</button>
+        </div>
+        <slot />
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var EASE = 'cubic-bezier(0.16,1,0.3,1)';
+        var openOverlay = null;
+        var sourceCard = null;
+
+        function close() {
+          if (!openOverlay) return;
+          var diptych = openOverlay.querySelector('.diptych');
+          var rect = sourceCard.getBoundingClientRect();
+          var pRect = diptych.getBoundingClientRect();
+          var scaleX = rect.width / pRect.width;
+          var scaleY = rect.height / pRect.height;
+          var tx = (rect.left + rect.width / 2) - (pRect.left + pRect.width / 2);
+          var ty = (rect.top + rect.height / 2) - (pRect.top + pRect.height / 2);
+          diptych.style.transition = 'transform 0.5s ' + EASE + ', opacity 0.4s ease';
+          diptych.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scaleX + ',' + scaleY + ')';
+          diptych.style.opacity = '0';
+          openOverlay.classList.remove('is-visible');
+          var ov = openOverlay, sc = sourceCard;
+          setTimeout(function () {
+            ov.classList.remove('is-active');
+            diptych.style.transition = 'none';
+            diptych.style.transform = '';
+            diptych.style.opacity = '';
+            sc.classList.remove('is-source');
+            document.body.style.overflow = '';
+          }, 500);
+          openOverlay = null;
+          sourceCard = null;
+        }
+
+        document.querySelectorAll('.card').forEach(function (card) {
+          function open() {
+            var id = card.getAttribute('data-article');
+            var overlay = document.querySelector('.overlay[data-article="' + id + '"]');
+            if (!overlay) return;
+            sourceCard = card;
+            openOverlay = overlay;
+            overlay.classList.add('is-active');
+            document.body.style.overflow = 'hidden';
+            var diptych = overlay.querySelector('.diptych');
+            requestAnimationFrame(function () {
+              var rect = card.getBoundingClientRect();
+              var pRect = diptych.getBoundingClientRect();
+              var scaleX = rect.width / pRect.width;
+              var scaleY = rect.height / pRect.height;
+              var tx = (rect.left + rect.width / 2) - (pRect.left + pRect.width / 2);
+              var ty = (rect.top + rect.height / 2) - (pRect.top + pRect.height / 2);
+              diptych.style.transition = 'none';
+              diptych.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scaleX + ',' + scaleY + ')';
+              diptych.style.opacity = '0.4';
+              card.classList.add('is-source');
+              requestAnimationFrame(function () {
+                diptych.style.transition = 'transform 0.55s ' + EASE + ', opacity 0.4s ease';
+                diptych.style.transform = 'translate(0,0) scale(1,1)';
+                diptych.style.opacity = '1';
+                overlay.classList.add('is-visible');
+              });
+            });
+          }
+          card.addEventListener('click', open);
+          card.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+          });
+        });
+
+        document.querySelectorAll('.overlay').forEach(function (overlay) {
+          overlay.querySelector('.backdrop').addEventListener('click', close);
+          overlay.querySelector('.close-btn').addEventListener('click', close);
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && openOverlay) close();
+        });
+      })();
+    </script>
+
+    <style is:global>
+      :root {
+        --bg: #E4E4E1; --surface: #FAFAF8; --surface-2: #EDEDEA;
+        --text-primary: #14151A; --text-secondary: #6B6F76; --text-muted: #93969D;
+        --border: rgba(20,21,26,0.10); --border-strong: rgba(20,21,26,0.22); --shadow: rgba(20,21,26,0.16);
+        --backdrop: rgba(20,20,18,0.55);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121316; --surface: #1B1C20; --surface-2: #232428;
+          --text-primary: #EDEEF2; --text-secondary: #9BA0AA; --text-muted: #6E727C;
+          --border: rgba(237,238,242,0.12); --border-strong: rgba(237,238,242,0.24); --shadow: rgba(0,0,0,0.5);
+          --backdrop: rgba(4,4,5,0.72);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body { background: var(--bg); font-family: "Helvetica Neue", Arial, sans-serif; color: var(--text-primary); }
+
+      .page { padding: 2.5rem clamp(1rem, 4vw, 2.5rem) 4rem; }
+      .frame { max-width: 1040px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 26px; box-shadow: 0 30px 70px -34px var(--shadow); overflow: hidden; }
+
+      .nav { display: flex; align-items: center; justify-content: space-between; padding: 20px clamp(20px, 4vw, 40px) 0; }
+      .brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; color: inherit; text-decoration: none; }
+      .brand-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--text-primary); color: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; letter-spacing: -0.02em; }
+      .nav-links { display: flex; align-items: center; gap: 26px; font-size: 13.5px; color: var(--text-secondary); }
+      .nav-links a { color: inherit; text-decoration: none; }
+      .nav-cta { padding: 9px 16px; border-radius: 100px; background: var(--text-primary); color: var(--surface); font-size: 13px; font-weight: 500; border: none; cursor: pointer; }
+
+      .pill { display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 100px; font-size: 11.5px; font-weight: 500; color: var(--text-primary); border: 1px solid var(--border-strong); background: transparent; }
+      .pill.cat { padding: 5px 12px; }
+      .pill.on-art { color: #fff; border-color: rgba(255,255,255,0.32); background: rgba(255,255,255,0.14); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+      .pill.on-art .brand-dot { background: #fff; color: #14151A; }
+      .card .brand-dot, .pill .brand-dot { width: 20px; height: 20px; font-size: 8px; }
+
+      .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; overflow: hidden; cursor: pointer; outline: none; transition: box-shadow 0.3s ease, transform 0.3s ease; }
+      .card:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -20px var(--shadow); }
+      .card:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text-primary); }
+      .card.is-source { visibility: hidden; }
+      .card .topbar { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 3; display: flex; justify-content: space-between; }
+      .card .headline2 { margin: 54px 20px 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.28; text-wrap: balance; font-family: "Helvetica Neue", Arial, sans-serif; }
+      .card .art { position: relative; margin: 16px 20px 20px; height: 170px; border-radius: 16px; overflow: hidden; }
+      .card .caption { margin: 0 20px 0; font-size: 13.5px; line-height: 1.55; color: var(--text-secondary); }
+      .card .meta { display: flex; align-items: center; gap: 8px; margin: 12px 20px 20px; font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 11px; color: var(--text-muted); }
+      .meta .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-muted); flex: none; }
+
+      .art-bg { position: absolute; inset: -20%; filter: blur(30px) saturate(1.15); }
+      .art-mosaic { position: absolute; inset: 0; background-image: repeating-conic-gradient(rgba(255,255,255,0.14) 0% 25%, transparent 0% 50%); background-size: 9px 9px; mix-blend-mode: overlay; opacity: 0; }
+      .mesh-a .art-bg { background: radial-gradient(circle at 25% 20%, #FF6B4A 0%, transparent 55%), radial-gradient(circle at 78% 15%, #FF4FA0 0%, transparent 50%), radial-gradient(circle at 55% 65%, #5B8DEF 0%, transparent 55%), radial-gradient(circle at 45% 90%, #F3F0E6 0%, transparent 42%); }
+      .mesh-b .art-bg { background: radial-gradient(circle at 20% 15%, #0B3D2E 0%, transparent 58%), radial-gradient(circle at 72% 25%, #3CCB7F 0%, transparent 55%), radial-gradient(circle at 60% 75%, #D8F27C 0%, transparent 55%), radial-gradient(circle at 12% 80%, #16241F 0%, transparent 50%); }
+      .mesh-c .art-bg { background: radial-gradient(circle at 30% 18%, #6B4EFF 0%, transparent 55%), radial-gradient(circle at 78% 35%, #C13E7A 0%, transparent 55%), radial-gradient(circle at 55% 82%, #FFB877 0%, transparent 55%), radial-gradient(circle at 8% 85%, #2A1B4A 0%, transparent 50%); }
+
+      .plus-hint { position: absolute; z-index: 4; top: 14px; right: 14px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-primary); display: flex; align-items: center; justify-content: center; font-size: 13px; opacity: 0; transform: scale(0.8); transition: opacity 0.25s ease, transform 0.25s ease; }
+      .card:hover .plus-hint { opacity: 1; transform: scale(1); }
+
+      .overlay { display: none; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; padding: 4vh 4vw; }
+      .overlay.is-active { display: flex; }
+      .backdrop { position: absolute; inset: 0; background: var(--backdrop); opacity: 0; transition: opacity 0.4s ease; }
+      .overlay.is-visible .backdrop { opacity: 1; }
+      .close-btn { position: absolute; top: 22px; right: 22px; z-index: 3; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); color: #fff; font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transition: opacity 0.3s ease 0.15s; }
+      .overlay.is-visible .close-btn { opacity: 1; }
+      .diptych { position: relative; display: flex; gap: 22px; width: min(880px, 100%); max-height: 88vh; transform-origin: center center; will-change: transform, opacity; }
+      .diptych > .panel { flex: 1 1 0; background: var(--surface); border-radius: 24px; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0,0,0,0.45); display: flex; flex-direction: column; }
+      .panel.cover .topbar, .panel.detail .topbar { position: absolute; top: 18px; left: 18px; right: 18px; z-index: 3; display: flex; justify-content: space-between; }
+      .panel.cover { position: relative; padding-bottom: 22px; }
+      .panel.cover .headline2 { margin: 64px 24px 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 700; letter-spacing: -0.015em; line-height: 1.22; text-wrap: balance; font-family: "Helvetica Neue", Arial, sans-serif; }
+      .panel.cover .art { position: relative; margin: 22px 24px 0; flex: 1; min-height: 200px; border-radius: 18px; overflow: hidden; }
+      .panel.cover .caption { margin: 16px 24px 0; font-size: 13.5px; line-height: 1.6; color: var(--text-secondary); }
+      .panel.detail { position: relative; }
+      .panel.detail .art { position: relative; height: 42%; min-height: 150px; flex: none; overflow: hidden; }
+      .panel.detail .art-mosaic { opacity: 1; }
+      .panel.detail .art-bg { filter: blur(0) saturate(1.3); }
+      .panel.detail .body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+      .panel.detail .headline2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.28; margin: 0; text-wrap: balance; font-family: "Helvetica Neue", Arial, sans-serif; }
+      .panel.detail p { font-size: 13.5px; line-height: 1.65; color: var(--text-secondary); margin: 0; }
+      .read-btn { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 100px; background: var(--text-primary); color: var(--surface); font-size: 13.5px; font-weight: 500; border: none; cursor: pointer; text-decoration: none; transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), opacity 0.25s ease; }
+      .read-btn:hover { transform: translateX(2px); opacity: 0.88; }
+
+      @media (max-width: 640px) { .nav-links { display: none; } }
+      @media (max-width: 720px) {
+        .diptych { flex-direction: column; overflow-y: auto; max-height: 90vh; }
+        .panel.cover .art { min-height: 180px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .diptych, .backdrop, .close-btn, .card { transition: none !important; }
+      }
+    </style>
+  </body>
+</html>

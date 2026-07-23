@@ -1,0 +1,50 @@
+---
+export interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  excerpt: string;
+  category: string;
+  mesh: string;
+  pubDate: Date;
+  readingTime: string;
+}
+const { slug, title, description, excerpt, category, mesh, pubDate, readingTime } = Astro.props;
+const dateLabel = pubDate.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+---
+<article class={`card ${mesh}`} role="button" tabindex="0" data-article={slug} aria-label={`Ouvrir : ${title}`}>
+  <span class="plus-hint" aria-hidden="true">+</span>
+  <div class="topbar">
+    <span class="pill"><span class="brand-dot">PA</span></span>
+    <span class="pill cat">{category}</span>
+  </div>
+  <h3 class="headline2">{title}</h3>
+  <div class="art"><div class="art-bg"></div></div>
+  <p class="caption">{description}</p>
+  <div class="meta"><span>{dateLabel}</span><span class="dot"></span><span>{readingTime}</span></div>
+</article>
+
+<div class="overlay" data-article={slug}>
+  <div class="backdrop"></div>
+  <button class="close-btn" aria-label="Fermer">&times;</button>
+  <div class="diptych">
+    <div class={`panel cover ${mesh}`}>
+      <div class="topbar"><span class="pill"><span class="brand-dot">PA</span></span><span class="pill cat">{category}</span></div>
+      <h3 class="headline2">{title}</h3>
+      <div class="art"><div class="art-bg"></div></div>
+      <p class="caption">{description}</p>
+    </div>
+    <div class={`panel detail ${mesh}`}>
+      <div class="art">
+        <div class="art-bg"></div><div class="art-mosaic"></div>
+        <div class="topbar"><span class="pill on-art"><span class="brand-dot">PA</span></span><span class="pill cat on-art">{category}</span></div>
+      </div>
+      <div class="body">
+        <h3 class="headline2">{title}</h3>
+        <div class="meta"><span>{dateLabel}</span><span class="dot"></span><span>{readingTime}</span></div>
+        <p>{excerpt}</p>
+        <a class="read-btn" href={`/articles/${slug}/`}>Lire l'article <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</div>
