@@ -6,6 +6,8 @@ category: "Société"
 mesh: "mesh-b"
 pubDate: 2026-07-03
 readingTime: "6 min"
+mindmapHub: "Algorithme"
+mindmapKeywords: ["Attention", "Indignation", "Polarisation", "Flux", "Opinion", "Métrique"]
 ---
 
 Un algorithme de recommandation n'a pas d'opinion. C'est précisément ce qui le rend dangereux : il n'a pas besoin d'en avoir une pour en produire une chez vous. Il lui suffit d'optimiser le temps passé, et le contenu qui capte le mieux l'attention est, de façon presque systématique, celui qui indigne un peu.

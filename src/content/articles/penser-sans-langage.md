@@ -6,6 +6,8 @@ category: "Philosophie"
 mesh: "mesh-a"
 pubDate: 2026-07-12
 readingTime: "5 min"
+mindmapHub: "Pensée"
+mindmapKeywords: ["Langage", "Mots", "Sens", "IA", "Compréhension", "Conscience", "Interprétation"]
 ---
 
 Le reproche classique fait aux modèles de langage est qu'ils manipulent des symboles sans en saisir le sens. Ils prédisent le mot suivant, rien de plus. Le problème, c'est que personne n'a jamais réussi à définir précisément ce que "saisir le sens" ajoute par-dessus une manipulation de symboles suffisamment riche.

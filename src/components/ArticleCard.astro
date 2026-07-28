@@ -1,4 +1,6 @@
 ---
+import MindMap from './MindMap.astro';
+
 export interface Props {
   slug: string;
   title: string;
@@ -8,8 +10,11 @@ export interface Props {
   mesh: string;
   pubDate: Date;
   readingTime: string;
+  mindmapHub: string;
+  mindmapKeywords: string[];
+  coverImage?: string;
 }
-const { slug, title, description, excerpt, category, mesh, pubDate, readingTime } = Astro.props;
+const { slug, title, description, excerpt, category, mesh, pubDate, readingTime, mindmapHub, mindmapKeywords, coverImage } = Astro.props;
 const dateLabel = pubDate.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
 ---
 <article class={`card ${mesh}`} role="button" tabindex="0" data-article={slug} aria-label={`Ouvrir : ${title}`}>
@@ -21,7 +26,18 @@ const dateLabel = pubDate.toLocaleDateString('fr-FR', { day: '2-digit', month: '
   <h3 class="headline2">{title}</h3>
   <div class="art"><div class="art-bg"></div></div>
   <p class="caption">{description}</p>
-  <div class="meta"><span>{dateLabel}</span><span class="dot"></span><span>{readingTime}</span></div>
+  <div class="meta">
+    <span class="meta-item">
+      <svg class="meta-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      {dateLabel}
+    </span>
+    <span class="dot"></span>
+    <span class="meta-item">
+      <svg class="meta-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      {readingTime}
+    </span>
+    <a class="inline-read" href={`/articles/${slug}/`} onclick="event.stopPropagation()">Lire l'article <span aria-hidden="true">→</span></a>
+  </div>
 </article>
 
 <div class="overlay" data-article={slug}>
@@ -31,7 +47,11 @@ const dateLabel = pubDate.toLocaleDateString('fr-FR', { day: '2-digit', month: '
     <div class={`panel cover ${mesh}`}>
       <div class="topbar"><span class="pill"><span class="brand-dot">PA</span></span><span class="pill cat">{category}</span></div>
       <h3 class="headline2">{title}</h3>
-      <div class="art"><div class="art-bg"></div></div>
+      <div class="art mindmap-art">
+        {coverImage
+          ? <img src={coverImage} alt="" class="cover-photo" />
+          : <MindMap hub={mindmapHub} keywords={mindmapKeywords} />}
+      </div>
       <p class="caption">{description}</p>
     </div>
     <div class={`panel detail ${mesh}`}>

@@ -10,6 +10,9 @@ const articles = defineCollection({
     mesh: z.enum(['mesh-a', 'mesh-b', 'mesh-c']),
     pubDate: z.date(),
     readingTime: z.string(),
+    mindmapHub: z.string(),
+    mindmapKeywords: z.array(z.string()).min(3).max(8),
+    coverImage: z.string().optional(),
   }),
 });
 

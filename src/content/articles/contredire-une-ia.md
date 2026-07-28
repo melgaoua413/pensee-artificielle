@@ -6,6 +6,8 @@ category: "IA"
 mesh: "mesh-c"
 pubDate: 2026-06-21
 readingTime: "4 min"
+mindmapHub: "Contradiction"
+mindmapKeywords: ["Modèle", "Conviction", "Ajustement", "Débat", "Plausibilité", "Vérité"]
 ---
 
 Face à un humain qui campe sur sa position, on sait au moins à quoi on a affaire : un point de vue, des raisons, éventuellement de la mauvaise foi qu'on peut nommer. Face à un modèle de langage qui change d'avis dès qu'on insiste, on perd ce repère — sans savoir si on vient de le convaincre ou simplement de le faire céder.
